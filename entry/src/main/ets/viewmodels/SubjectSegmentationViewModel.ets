@@ -93,12 +93,12 @@ export class SubjectSegmentationViewModel {
 
     if (mode === SubjectBackgroundMode.TRANSPARENT) {
       const data = await this.codec.encodePng(this.foreground);
-      this.outputUri = TempFileManager.writeBuffer(context, data, 'subject_transparent', 'png');
+      this.outputUri = await TempFileManager.writeBuffer(context, data, 'subject_transparent', 'png');
     } else {
       const composed = await this.composeBackground(this.foreground, mode, color);
       try {
         const data = await this.codec.encodeJpeg(composed);
-        this.outputUri = TempFileManager.writeBuffer(context, data, 'subject_background', 'jpg');
+        this.outputUri = await TempFileManager.writeBuffer(context, data, 'subject_background', 'jpg');
       } finally {
         await composed.release();
       }

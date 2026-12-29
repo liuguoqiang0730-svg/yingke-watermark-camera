@@ -21,7 +21,7 @@ export class CollageViewModel {
     const pixelMap = await this.composer.compose(uris, config);
     try {
       const buffer = await this.codec.encodeJpeg(pixelMap);
-      this.outputUri = TempFileManager.writeBuffer(context, buffer, 'collage', 'jpg');
+      this.outputUri = await TempFileManager.writeBuffer(context, buffer, 'collage', 'jpg');
       return this.outputUri;
     } finally {
       await pixelMap.release();

@@ -63,7 +63,7 @@ export class ResultViewModel {
       exportSource = result.pixelMap;
       exportOutput = await this.composer.compose(context, exportSource, config, logoResource);
       const buffer = await this.codec.encodeJpeg(exportOutput);
-      this.outputUri = TempFileManager.writeBuffer(context, buffer, 'watermark', 'jpg');
+      this.outputUri = await TempFileManager.writeBuffer(context, buffer, 'watermark', 'jpg');
       AppLogger.info(TAG,
         `高清水印成片生成完成：${result.width}x${result.height}，耗时=${Date.now() - startedAt}ms`);
       return this.outputUri;
@@ -112,7 +112,7 @@ export class ResultViewModel {
   private async updatePreviewFile(context: common.UIAbilityContext,
     pixelMap: image.PixelMap): Promise<string> {
     const buffer = await this.codec.encodeJpeg(pixelMap);
-    const nextUri = TempFileManager.writeBuffer(context, buffer, 'source_preview', 'jpg');
+    const nextUri: string = await TempFileManager.writeBuffer(context, buffer, 'source_preview', 'jpg');
     this.cleanupPreview();
     this.previewUri = nextUri;
     return nextUri;

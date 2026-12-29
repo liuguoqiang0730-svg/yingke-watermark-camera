@@ -26,7 +26,7 @@ export class AiPlayViewModel {
       const objects = await this.objectDetectionService.detect(imageResult.pixelMap,
         imageResult.width, imageResult.height);
       const previewData = await this.imageCodec.encodeJpeg(imageResult.pixelMap);
-      const nextPreviewUri = TempFileManager.writeBuffer(context, previewData, 'object_detection', 'jpg');
+      const nextPreviewUri: string = await TempFileManager.writeBuffer(context, previewData, 'object_detection', 'jpg');
       this.cleanupDetectionPreview();
       this.detectionPreviewUri = nextPreviewUri;
       return new ObjectDetectionResult(nextPreviewUri, imageResult.width, imageResult.height, objects);

@@ -8,23 +8,30 @@ const TAG: string = 'TempFileManager';
 
 export class TempFileManager {
   private static paths: Map<string, string> = new Map<string, string>();
+  private static cleanupVersion: number = 0;
 
-  static writeBuffer(context: common.UIAbilityContext, data: ArrayBuffer,
-    prefix: string = 'image', extension: string = 'jpg'): string {
+  static async writeBuffer(context: common.UIAbilityContext, data: ArrayBuffer,
+    prefix: string = 'image', extension: string = 'jpg'): Promise<string> {
+    const version: number = TempFileManager.cleanupVersion;
     try {
-      const path = `${context.cacheDir}/${prefix}_${Date.now()}.${extension}`;
-      const file = fileIo.openSync(path,
+      const path: string = `${context.cacheDir}/${prefix}_${Date.now()}.${extension}`;
+      const file: fileIo.File = await fileIo.open(path,
         fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC);
       try {
-        fileIo.writeSync(file.fd, data);
+        await fileIo.write(file.fd, data);
       } finally {
         try {
-          fileIo.closeSync(file);
+          await fileIo.close(file);
         } catch (closeError) {
           AppLogger.warn(TAG, `关闭临时文件失败：${JSON.stringify(closeError)}`);
         }
       }
-      const uri = fileUri.getUriFromPath(path);
+      // 写入期间 Ability 可能已销毁，避免在清理后重新登记临时文件。
+      if (version !== TempFileManager.cleanupVersion) {
+        await fileIo.unlink(path);
+        throw new Error('临时文件已清理。');
+      }
+      const uri: string = fileUri.getUriFromPath(path);
       TempFileManager.paths.set(uri, path);
       return uri;
     } catch (error) {
@@ -47,6 +54,7 @@ export class TempFileManager {
   }
 
   static cleanupAll(): void {
+    TempFileManager.cleanupVersion++;
     const entries = Array.from(TempFileManager.paths.entries());
     entries.forEach((entry: [string, string]): void => {
       const uri = entry[0];
